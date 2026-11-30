@@ -41,10 +41,10 @@ function main() {
   }
 
   console.log('\n📦 Génération du client Prisma...');
-  execSync('npx prisma generate', { stdio: 'inherit', cwd: __dirname });
+  execSync('./node_modules/.bin/prisma generate', { stdio: 'inherit', cwd: __dirname });
 
   console.log('\n🗄️ Application du schéma à la base de données...');
-  execSync('npx prisma db push --accept-data-loss', { stdio: 'inherit', cwd: __dirname });
+  execSync('./node_modules/.bin/prisma db push --accept-data-loss', { stdio: 'inherit', cwd: __dirname });
 
   console.log('\n🌱 Initialisation des données...');
   execSync('node prisma/seed.js', { stdio: 'inherit', cwd: __dirname });

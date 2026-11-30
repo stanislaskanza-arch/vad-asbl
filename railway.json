@@ -2,7 +2,7 @@
   "$schema": "https://railway.app/railway.schema.json",
   "build": {
     "builder": "NIXPACKS",
-    "buildCommand": "npx prisma generate"
+    "buildCommand": "npm install && ./node_modules/.bin/prisma generate"
   },
   "deploy": {
     "startCommand": "node deploy-setup.js && node src/index.js",

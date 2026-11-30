@@ -7,7 +7,7 @@ const prisma = new PrismaClient();
 const PORT = process.env.PORT || 4000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 app.use((req, res, next) => { req.prisma = prisma; next(); });
 
 // Santé du service
@@ -23,10 +23,24 @@ app.use('/api/sponsors', require('./routes/sponsors'));
 app.use('/api/referrals', require('./routes/referrals'));
 app.use('/api/forecasts', require('./routes/forecasts'));
 app.use('/api/misc', require('./routes/misc'));
+app.use('/api/content', require('./routes/content'));
+app.use('/api/newsletter', require('./routes/newsletter'));
+app.use('/api/contact', require('./routes/contact'));
+app.use('/api/users', require('./routes/users'));
+app.use('/api/member', require('./routes/member-space'));
 
-// Frontend intégré
-app.use(express.static(path.join(__dirname, '../public')));
-app.get('*', (req, res) => { res.sendFile(path.join(__dirname, '../public', 'index.html')); });
+// Frontend intégré — HTML jamais mis en cache (toujours la dernière version)
+app.use(express.static(path.join(__dirname, '../public'), { 
+  setHeaders: (res, filepath) => {
+    if (filepath.endsWith('.html')) {
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    }
+  }
+}));
+app.get('*', (req, res) => {
+  res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.sendFile(path.join(__dirname, '../public', 'index.html'));
+});
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`\n🚀 VAD Application lancée sur http://0.0.0.0:${PORT}`);

@@ -46,6 +46,9 @@ model Member {
   status           String          @default("active")
   membershipType   String          @default("regular") @map("membership_type")
   notes            String?
+  loginEnabled     Boolean         @default(false) @map("login_enabled")
+  passwordHash     String?         @map("password_hash")
+  lastLogin        DateTime?       @map("last_login")
   createdAt        DateTime        @default(now()) @map("created_at")
   updatedAt        DateTime        @updatedAt @map("updated_at")
 
@@ -352,4 +355,44 @@ model Setting {
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   @@map("settings")
+}
+
+model Subscriber {
+  id        String   @id @default(uuid())
+  name      String?
+  email     String?  @unique
+  phone     String?
+  channel   String   @default("email")
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("subscribers")
+}
+
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  subject   String?
+  message   String
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("contact_messages")
+}
+
+model MembershipRequest {
+  id          String   @id @default(uuid())
+  firstName   String   @map("first_name")
+  lastName    String   @map("last_name")
+  gender      String?
+  phone       String?
+  email       String?
+  city        String?
+  profession  String?
+  sponsorCode String?  @map("sponsor_code")
+  status      String   @default("pending")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("membership_requests")
 }

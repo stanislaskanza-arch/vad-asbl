@@ -119,8 +119,10 @@
   /* ===== Admin layout ===== */
   .admin{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
   @media(max-width:880px){.admin{grid-template-columns:1fr}.sidebar{display:none}}
-  .sidebar{background:linear-gradient(180deg,#064e3b,#022c22);color:#cbd5e1;padding:0;position:sticky;top:0;height:100vh;overflow-y:auto;box-shadow:4px 0 24px rgba(6,78,59,.15)}
-  .sidebar .sb-brand{padding:22px 20px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px}
+  .sidebar{background:linear-gradient(180deg,#064e3b,#022c22);color:#cbd5e1;padding:0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:4px 0 24px rgba(6,78,59,.15)}
+  .sidebar .sb-brand{padding:22px 20px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .sidebar .sb-scroll{flex:1;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+  .sidebar .sb-scroll::-webkit-scrollbar{display:none;width:0;height:0}
   .sidebar .sb-brand b{color:#fff;font-size:16px}
   .sidebar .sb-brand span{font-size:10.5px;color:var(--gold-light)}
   .nav-section{padding:6px 10px}
@@ -806,12 +808,14 @@ async function adminShell(active, contentPromise){
   ];
   const sidebar = `<aside class="sidebar" id="adminSidebar">
     <div class="sb-brand">${logo(34)}<div><b>VAD Admin</b><br><span>${esc(state.user?.role||'')}</span></div></div>
+    <div class="sb-scroll">
     ${nav.map(sec=>{
       if(!sec.s){ return '<div class="nav-section">'+sec.items.map(it=>'<a class="nav-item '+(active===it[1]?'active':'')+'" href="#'+it[1]+'"><span class="ic">'+it[2]+'</span>'+it[0]+'</a>').join('')+'</div>'; }
       const hasActive = sec.items.some(it=>active===it[1]);
       return '<div class="nav-section"><div class="nav-group-header '+'open'+'" data-grp="'+sec.s+'"><span class="gh-left"><span class="gh-ico">'+sec.icon+'</span>'+sec.s+'</span><span class="gh-caret">▼</span></div><div class="nav-group-items">'+sec.items.map(it=>'<a class="nav-item '+(active===it[1]?'active':'')+'" href="#'+it[1]+'"><span class="ic">'+it[2]+'</span>'+it[0]+'</a>').join('')+'</div></div>';
     }).join('')}
     <div class="nav-section"><a href="#/" class="nav-item" id="logoutBtn" onclick="logout()" style="cursor:pointer;color:#fca5a5"><span class="ic">🚪</span>Déconnexion</a></div>
+    </div>
   </aside>`;
 
   let content = loading('Chargement…');
@@ -1523,6 +1527,7 @@ function memberShell(contentPromise){
   var m=state.member||{};
   var sidebar='<aside class="sidebar" style="background:linear-gradient(180deg,var(--green-800),var(--green-900))">'
     +'<div class="sb-brand" style="border-color:rgba(255,255,255,.12)">'+logo(36)+'<div><b style="color:#fff">Espace membre</b><br><span style="color:var(--gold-light)">'+esc(m.firstName||'')+' '+esc(m.lastName||'')+'</span></div></div>'
+    +'<div class="sb-scroll">'
     +'<div class="nav-section"><div class="nav-item active" style="color:#fff"><span class="ic">👤</span>Mon espace</div>'
     +'<div style="padding:14px 18px;color:#cbd5e1;font-size:12.5px;line-height:1.7">'
     +'<div class="muted" style="color:#94a3b8;font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">N° adhérent</div>'
@@ -1530,7 +1535,7 @@ function memberShell(contentPromise){
     +'</div>'
     +'<a href="#/" class="nav-item" style="color:#cbd5e1"><span class="ic">🏠</span>Site VAD</a>'
     +'<a href="#/membre/login" class="nav-item" id="mLogoutSide" style="cursor:pointer;color:#fca5a5"><span class="ic">🚪</span>Déconnexion</a>'
-    +'</div></aside>';
+    +'</div></div></aside>';
   var main='<div class="main-area"><div id="memberContent">'+loading('Chargement de votre espace…')+'</div></div>';
   setTimeout(async function(){
     var el=$('#memberContent');
